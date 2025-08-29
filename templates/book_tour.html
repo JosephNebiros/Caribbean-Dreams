@@ -1,0 +1,316 @@
+{% extends "base.html" %}
+
+{% block title %}Reservar {{ tour.name }} - TravelExplore{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <!-- Tour Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{{ url_for('index') }}">Home</a></li>
+                    <li class="breadcrumb-item"><a href="{{ url_for('tours') }}">Tours</a></li>
+                    <li class="breadcrumb-item active">Reservar {{ tour.name }}</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+
+    <!-- Tour Info & Route Image -->
+    <div class="row mb-5">
+        <div class="col-lg-6">
+            <div class="card">
+                <div class="card-header bg-info text-dark">
+                    <h3 class="mb-0">
+                        <i class="fas fa-map-marked-alt me-2"></i>{{ tour.name }}
+                    </h3>
+                </div>
+                <div class="card-body">
+                    <p class="card-text">{{ tour.description }}</p>
+                    <div class="tour-details">
+                        <ul class="list-unstyled">
+                            <li class="mb-2">
+                                <i class="fas fa-calendar-alt text-info me-2"></i>
+                                <strong>Duración:</strong> {{ tour.duration_days }} días
+                            </li>
+                            <li class="mb-2">
+                                <i class="fas fa-dollar-sign text-success me-2"></i>
+                                <strong>Precio:</strong> ${{ "%.2f"|format(tour.price) }} por persona
+                            </li>
+                            <li class="mb-2">
+                                <i class="fas fa-users text-warning me-2"></i>
+                                <strong>Capacidad máxima:</strong> {{ tour.max_capacity }} personas
+                            </li>
+                            <li class="mb-2">
+                                <i class="fas fa-star text-info me-2"></i>
+                                <strong>Plan requerido:</strong> 
+                                <span class="badge {% if tour.plan_required == 'premium' %}bg-warning text-dark{% else %}bg-secondary{% endif %}">
+                                    {{ tour.plan_required.title() }}
+                                </span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-6">
+            <div class="card">
+                <div class="card-header bg-secondary">
+                    <h4 class="mb-0">
+                        <i class="fas fa-route me-2"></i>Ruta del Tour
+                    </h4>
+                </div>
+                <div class="card-body p-0">
+                    {% if tour.route_image_url %}
+                        <img src="{{ tour.route_image_url }}" 
+                             class="img-fluid w-100" 
+                             alt="Ruta de {{ tour.name }}"
+                             style="height: 300px; object-fit: cover;">
+                    {% else %}
+                        <div class="text-center py-5 bg-light">
+                            <i class="fas fa-map fa-3x text-muted mb-3"></i>
+                            <p class="text-muted">Imagen de ruta no disponible</p>
+                        </div>
+                    {% endif %}
+                </div>
+                <div class="card-footer">
+                    <small class="text-muted">
+                        <i class="fas fa-info-circle me-1"></i>
+                        Esta imagen muestra la ruta aproximada que seguiremos durante el tour
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Booking Form -->
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow">
+                <div class="card-header bg-success text-white text-center">
+                    <h3 class="mb-0">
+                        <i class="fas fa-calendar-check me-2"></i>Formulario de Reserva
+                    </h3>
+                    <p class="mb-0 mt-2">Complete la información para confirmar su reserva</p>
+                </div>
+                <div class="card-body p-4">
+                    <form method="POST" id="bookingForm">
+                        <!-- Document Information -->
+                        <div class="row mb-4">
+                            <div class="col-12">
+                                <h5 class="border-bottom pb-2 mb-3">
+                                    <i class="fas fa-id-card me-2 text-info"></i>Información del Cliente
+                                </h5>
+                            </div>
+                            
+                            <div class="col-md-6 mb-3">
+                                <label for="document_type" class="form-label">Tipo de Documento *</label>
+                                <select class="form-select" id="document_type" name="document_type" required>
+                                    <option value="">Seleccione...</option>
+                                    <option value="cedula">Cédula de Ciudadanía</option>
+                                    <option value="cedula_extranjeria">Cédula de Extranjería</option>
+                                    <option value="pasaporte">Pasaporte</option>
+                                    <option value="tarjeta_identidad">Tarjeta de Identidad</option>
+                                </select>
+                            </div>
+                            
+                            <div class="col-md-6 mb-3">
+                                <label for="document_number" class="form-label">Número de Documento *</label>
+                                <input type="text" class="form-control" id="document_number" name="document_number" 
+                                       placeholder="Ej: 12345678" required>
+                            </div>
+                        </div>
+
+                        <!-- Booking Details -->
+                        <div class="row mb-4">
+                            <div class="col-12">
+                                <h5 class="border-bottom pb-2 mb-3">
+                                    <i class="fas fa-calendar-alt me-2 text-success"></i>Detalles de la Reserva
+                                </h5>
+                            </div>
+                            
+                            <div class="col-md-4 mb-3">
+                                <label for="booking_date" class="form-label">Fecha del Tour *</label>
+                                <input type="date" class="form-control" id="booking_date" name="booking_date" required>
+                            </div>
+                            
+                            <div class="col-md-4 mb-3">
+                                <label for="booking_time" class="form-label">Hora de Inicio *</label>
+                                <select class="form-select" id="booking_time" name="booking_time" required>
+                                    <option value="">Seleccione hora...</option>
+                                    <option value="06:00">06:00 AM</option>
+                                    <option value="08:00">08:00 AM</option>
+                                    <option value="10:00">10:00 AM</option>
+                                    <option value="14:00">02:00 PM</option>
+                                    <option value="16:00">04:00 PM</option>
+                                </select>
+                            </div>
+                            
+                            <div class="col-md-4 mb-3">
+                                <label for="participants" class="form-label">Número de Participantes *</label>
+                                <select class="form-select" id="participants" name="participants" required>
+                                    <option value="1">1 persona</option>
+                                    <option value="2">2 personas</option>
+                                    <option value="3">3 personas</option>
+                                    <option value="4">4 personas</option>
+                                    <option value="5">5 personas</option>
+                                    <option value="6">6 personas</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Availability Check -->
+                        <div class="row mb-4">
+                            <div class="col-12">
+                                <div id="availability-result" class="alert" style="display: none;"></div>
+                            </div>
+                        </div>
+
+                        <!-- Price Summary -->
+                        <div class="row mb-4">
+                            <div class="col-12">
+                                <div class="card bg-light">
+                                    <div class="card-body">
+                                        <h5 class="card-title">
+                                            <i class="fas fa-calculator me-2 text-success"></i>Resumen de Precios
+                                        </h5>
+                                        <div class="row">
+                                            <div class="col-md-6">
+                                                <p class="mb-1">Precio por persona: <strong>${{ "%.2f"|format(tour.price) }}</strong></p>
+                                                <p class="mb-1">Número de participantes: <span id="participant-count">1</span></p>
+                                            </div>
+                                            <div class="col-md-6 text-md-end">
+                                                <h4 class="text-success mb-0">
+                                                    Total: $<span id="total-price">{{ "%.2f"|format(tour.price) }}</span>
+                                                </h4>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Terms and Submit -->
+                        <div class="row">
+                            <div class="col-12">
+                                <div class="form-check mb-3">
+                                    <input class="form-check-input" type="checkbox" id="terms" required>
+                                    <label class="form-check-label" for="terms">
+                                        Acepto los <a href="#" data-bs-toggle="modal" data-bs-target="#termsModal">términos y condiciones</a> del servicio *
+                                    </label>
+                                </div>
+                                
+                                <div class="d-grid gap-2">
+                                    <button type="submit" class="btn btn-success btn-lg" id="submitBtn">
+                                        <i class="fas fa-check-circle me-2"></i>Confirmar Reserva
+                                    </button>
+                                    <a href="{{ url_for('tours') }}" class="btn btn-outline-secondary">
+                                        <i class="fas fa-arrow-left me-2"></i>Volver a Tours
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Terms Modal -->
+<div class="modal fade" id="termsModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Términos y Condiciones</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <h6>1. Política de Reservas</h6>
+                <p>Las reservas deben realizarse con al menos 24 horas de anticipación.</p>
+                
+                <h6>2. Política de Cancelación</h6>
+                <p>Las cancelaciones deben notificarse 48 horas antes del tour para reembolso completo.</p>
+                
+                <h6>3. Condiciones del Tour</h6>
+                <p>Los tours están sujetos a condiciones climáticas y disponibilidad de guías.</p>
+                
+                <h6>4. Responsabilidad</h6>
+                <p>TravelExplore no se hace responsable por pérdidas o daños personales durante el tour.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Set minimum date to tomorrow
+document.addEventListener('DOMContentLoaded', function() {
+    const dateInput = document.getElementById('booking_date');
+    const today = new Date();
+    const tomorrow = new Date(today);
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    const minDate = tomorrow.toISOString().split('T')[0];
+    dateInput.min = minDate;
+});
+
+// Price calculation
+document.getElementById('participants').addEventListener('change', function() {
+    const participants = parseInt(this.value);
+    const pricePerPerson = {{ tour.price }};
+    const totalPrice = participants * pricePerPerson;
+    
+    document.getElementById('participant-count').textContent = participants;
+    document.getElementById('total-price').textContent = totalPrice.toFixed(2);
+});
+
+// Availability check
+function checkAvailability() {
+    const date = document.getElementById('booking_date').value;
+    const time = document.getElementById('booking_time').value;
+    const participants = document.getElementById('participants').value;
+    
+    if (date && time && participants) {
+        const resultDiv = document.getElementById('availability-result');
+        resultDiv.style.display = 'block';
+        resultDiv.className = 'alert alert-info';
+        resultDiv.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Verificando disponibilidad...';
+        
+        // Simulate availability check with capacity validation
+        setTimeout(() => {
+            const maxCapacity = {{ tour.max_capacity }};
+            const requestedParticipants = parseInt(participants);
+            
+            // Random existing bookings (0 to 80% of capacity)
+            const existingBookings = Math.floor(Math.random() * (maxCapacity * 0.8));
+            const availableSpots = maxCapacity - existingBookings;
+            
+            if (requestedParticipants <= availableSpots) {
+                resultDiv.className = 'alert alert-success';
+                resultDiv.innerHTML = `<i class="fas fa-check-circle me-2"></i>¡Disponibilidad confirmada! ${availableSpots} lugares disponibles. Puede proceder con la reserva.`;
+                document.getElementById('submitBtn').disabled = false;
+            } else {
+                resultDiv.className = 'alert alert-warning';
+                resultDiv.innerHTML = `<i class="fas fa-exclamation-triangle me-2"></i>Lo sentimos, solo hay ${availableSpots} lugares disponibles para esa fecha y hora. Por favor ajuste el número de participantes.`;
+                document.getElementById('submitBtn').disabled = true;
+            }
+        }, 1500);
+    }
+}
+
+document.getElementById('booking_date').addEventListener('change', checkAvailability);
+document.getElementById('booking_time').addEventListener('change', checkAvailability);
+document.getElementById('participants').addEventListener('change', checkAvailability);
+
+// Form validation
+document.getElementById('bookingForm').addEventListener('submit', function(e) {
+    const submitBtn = document.getElementById('submitBtn');
+    submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Procesando...';
+    submitBtn.disabled = true;
+});
+</script>
+{% endblock %}
